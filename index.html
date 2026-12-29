@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#38263a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مشاعر ناهد">
+<meta name="description" content="تطبيق محلي خاص لتسجيل اللقاءات وتحليل المؤشرات وخطة اللقاء القادم">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<title>مشاعر ناهد</title>
+<style>
+:root{--ink:#302333;--muted:#786b7b;--pink:#c76b98;--pink2:#f7e5ee;--purple:#38263a;--line:#eadfe9;--bg:#fbf8fb;--card:#fff;--green:#287a5a;--red:#a43d50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#38263a,#68445f);color:#fff;padding:max(24px,env(safe-area-inset-top)) 18px 20px;border-radius:0 0 25px 25px}
+.wrap{max-width:920px;margin:auto;padding:0 15px 48px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand h1{font-size:26px;margin:0;color:#ffe1ef}.brand span{font-size:26px}
+header p{margin:7px 0 0;color:#f0dce9;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:15px 0 6px}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;border-radius:30px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 4px 16px #39263a08}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--pink2);border-radius:14px;padding:14px}.stat b{display:block;font-size:24px;color:var(--purple)}.stat small{color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 6px}
+input,select,textarea{width:100%;border:1px solid #d9cbd9;border-radius:11px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #e8b8cf;border-color:var(--pink)}
+fieldset{border:0;padding:0;margin:0 0 12px}
+.options{display:flex;flex-wrap:wrap;gap:8px}
+.choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;background:#fff;cursor:pointer}
+.choice input{width:auto;accent-color:var(--pink)}
+.poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.pose-card{border:1px solid var(--line);border-radius:14px;padding:10px 8px;background:#fff;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
+.pose-card svg{width:54px;height:36px;stroke:var(--purple);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.pose-card span{font-size:12px;font-weight:700}
+.pose-card.active{border-color:var(--pink);background:var(--pink2);color:var(--purple)}
+.pose-card.active svg{stroke:var(--pink)}
+.range-row{display:flex;align-items:center;gap:12px}.range-row input{accent-color:var(--pink);padding:0}.score{font-weight:800;color:var(--pink);min-width:46px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button.primary,.actions button{border:0;border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--purple);color:#fff}.secondary{background:var(--pink2);color:var(--purple)}.danger{background:#fae8eb;color:var(--red)}
+.hint{font-size:12px;color:var(--muted)}
+.record{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#fff}
+.record-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:4px}
+.pill{font-size:11px;background:var(--pink2);color:#75435e;border-radius:20px;padding:3px 9px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}
+.notice{background:#fff7e8;border:1px solid #f0dfb8;color:#6b5425;padding:12px;border-radius:12px;font-size:12px}
+.plan-box{background:linear-gradient(145deg,#38263a,#553553);color:#fff;border-radius:16px;padding:16px}
+.plan-box h2{color:#ffe1ef;margin:0 0 10px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.plan-item{background:#ffffff14;border:1px solid #ffffff24;border-radius:12px;padding:10px 12px;font-size:13px}
+.plan-item b{display:block;color:#ffd3e8;font-size:12px;margin-bottom:2px}
+.alert-soft{background:#fdf0f3;border:1px solid #f2c8d2;color:var(--red);padding:10px 12px;border-radius:12px;font-size:12px;margin-top:8px}
+.ok-soft{background:#edf9f3;border:1px solid #bfe7d3;color:var(--green);padding:10px 12px;border-radius:12px;font-size:12px;margin-top:8px}
+.bar{height:9px;background:#f0e8ef;border-radius:10px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--pink);border-radius:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}.kv:last-child{border-bottom:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--purple);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-bg{position:fixed;inset:0;background:#1e132088;display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:400px;width:100%;padding:18px;box-shadow:0 12px 32px #0003}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:18px}
+@media(max-width:700px){.poses{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.brand h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><h1>مشاعر ناهد</h1><span>♡</span></div>
+ <p>مساحة خاصة لتسجيل اللقاءات وتحليل الرضا وخطة اللقاء القادم</p>
+</div></header>
+
+<main class="wrap">
+<nav>
+ <button class="active" data-tab="dashboard">الرئيسية</button>
+ <button data-tab="add">تسجيل لقاء</button>
+ <button data-tab="history">السجل</button>
+ <button data-tab="analysis">التحليل والخطة</button>
+ <button data-tab="privacy">الخصوصية</button>
+</nav>
+
+<section id="dashboard" class="panel active">
+ <div class="plan-box">
+  <h2>خطة اللقاء الجاي</h2>
+  <div id="planSummary" class="plan-grid"></div>
+  <div id="balanceNote"></div>
+  <div class="actions">
+   <button class="secondary" type="button" id="copyPlanBtn">نسخ ملخص سريع</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>ملخص الشهر الحالي</h2>
+  <div class="stats">
+   <div class="stat"><b id="monthCount">0</b><small id="monthDelta">لقاءات مسجلة</small></div>
+   <div class="stat"><b id="monthAvg">—</b><small id="avgDelta">متوسط الرضا من 5</small></div>
+   <div class="stat"><b id="kissPct">—</b><small>لقاءات اتباستي فيها</small></div>
+   <div class="stat"><b id="gapDays">—</b><small>متوسط الفاصل الزمني (أيام)</small></div>
+  </div>
+ </div>
+
+ <div class="card"><h2>آخر التسجيلات</h2><div id="recent"></div></div>
+ <div class="notice">التوقعات إحصائية تقريبية وليست حكماً على الرغبة أو سلوك أي طرف. الرضا والموافقة المتبادلة أساسيان في كل لقاء.</div>
+</section>
+
+<section id="add" class="panel">
+ <form id="entryForm" class="card">
+  <h2>تسجيل لقاء جديد</h2>
+  <div class="grid">
+   <div><label for="date">التاريخ</label><input id="date" type="date" required></div>
+   <div><label for="count">عدد اللقاءات في هذا التسجيل</label><input id="count" type="number" min="1" max="100" value="1" required></div>
+  </div>
+
+  <h3>مناطق المداعبة</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="checkbox" name="areas" value="بزاز"> بزاز</label>
+   <label class="choice"><input type="checkbox" name="areas" value="الطيز"> الطيز</label>
+   <label class="choice"><input type="checkbox" name="areas" value="الكوس"> الكوس</label>
+  </fieldset>
+
+  <h3>طريقة المداعبة</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="checkbox" name="methods" value="باليد"> باليد</label>
+   <label class="choice"><input type="checkbox" name="methods" value="بالفم"> بالفم</label>
+   <label class="choice"><input type="checkbox" name="methods" value="باستخدام أدوات"> باستخدام أدوات</label>
+  </fieldset>
+
+  <div class="grid">
+   <div><label for="tools">الأدوات المستخدمة</label><select id="tools"><option>لا توجد</option><option>أدوات شخصية</option><option>أدوات أخرى</option><option>أفضل عدم الإجابة</option></select></div>
+   <div><label for="style">طبيعة العلاقة</label><select id="style"><option>رومانسية هادئة</option><option>حماسية</option><option>تفضيلات متفق عليها</option><option>أخرى</option></select></div>
+  </div>
+
+  <h3>اتباستي وله لا</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="radio" name="kisses" value="اتباستي" checked> اتباستي</label>
+   <label class="choice"><input type="radio" name="kisses" value="بدون قبلات"> بدون قبلات</label>
+  </fieldset>
+
+  <h3>مداعبة الشريك</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="radio" name="partner" value="الزب والبيضتين" checked> الزب والبيضتين</label>
+   <label class="choice"><input type="radio" name="partner" value="الزب فقط"> الزب فقط</label>
+   <label class="choice"><input type="radio" name="partner" value="لم يحدث"> لم يحدث</label>
+  </fieldset>
+
+  <h3>مكان النيك</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="radio" name="intercourse" value="اتناكتي ف كوسك" checked> اتناكتي ف كوسك</label>
+   <label class="choice"><input type="radio" name="intercourse" value="اتناكتي ف طيزك"> اتناكتي ف طيزك</label>
+   <label class="choice"><input type="radio" name="intercourse" value="الاتنين مع بعض"> الاتنين مع بعض</label>
+  </fieldset>
+
+  <h3>تفضيلات الأوضاع</h3>
+  <div id="posesGrid" class="poses"></div>
+
+  <h3>نتيجة الوصول للنشوة</h3>
+  <select id="orgasm">
+   <option>وصل الطرفان</option>
+   <option>جبتيهم الاول</option>
+   <option>وهو جابهم الاول</option>
+   <option>لم يصل أي منهما</option>
+   <option>أفضل عدم الإجابة</option>
+  </select>
+
+  <h3>رغبات في اللقاء المستقبلي</h3>
+  <fieldset class="options">
+   <label class="choice"><input type="checkbox" name="futureDesires" value="تمهيد أطول وقبلات"> تمهيد أطول وقبلات</label>
+   <label class="choice"><input type="checkbox" name="futureDesires" value="تركيز على البزاز"> تركيز على البزاز</label>
+   <label class="choice"><input type="checkbox" name="futureDesires" value="تجربة وضع جديد"> تجربة وضع جديد</label>
+   <label class="choice"><input type="checkbox" name="futureDesires" value="تغيير الرتم"> تغيير الرتم</label>
+   <label class="choice"><input type="checkbox" name="futureDesires" value="بدون تفضيل محدد"> بدون تفضيل محدد</label>
+  </fieldset>
+  <label for="futureNote">ملاحظة إضافية للقاء المستقبلي (اختياري)</label>
+  <textarea id="futureNote" placeholder="اكتب أي رغبة أو تنبيه للقاء القادم..."></textarea>
+
+  <h3>مستوى الرضا</h3>
+  <div class="range-row"><input id="satisfaction" type="range" min="1" max="5" value="3"><span class="score" id="score">3 / 5</span></div>
+
+  <label for="consent">هل كانت التجربة برضا الطرفين؟</label>
+  <select id="consent"><option value="yes">نعم</option><option value="no">لا</option></select>
+  <p class="hint">لن يُحفظ التسجيل إذا لم تكن الموافقة متبادلة.</p>
+
+  <div class="actions">
+   <button class="primary" type="submit">حفظ اللقاء</button>
+   <button class="secondary" type="reset" id="resetBtn">مسح الحقول</button>
+  </div>
+ </form>
+</section>
+
+<section id="history" class="panel">
+ <div class="card">
+  <h2>سجل اللقاءات</h2>
+  <div class="grid">
+   <div><label for="filterMonth">تصفية حسب الشهر</label><input type="month" id="filterMonth"></div>
+   <div><label for="filterIntercourse">مكان النيك</label><select id="filterIntercourse"><option value="">الكل</option><option>اتناكتي ف كوسك</option><option>اتناكتي ف طيزك</option><option>الاتنين مع بعض</option></select></div>
+  </div>
+  <div id="records"></div>
+ </div>
+</section>
+
+<section id="analysis" class="panel">
+ <div class="card"><h2>مقارنة الرضا حسب مكان النيك والقبلات</h2><div id="correlationBox"></div></div>
+ <div class="card"><h2>تأثير الأوضاع والمناطق والطرق على الرضا</h2><div id="elementsBox"></div></div>
+ <div class="card"><h2>اللي عجبها vs اللي قلّل الرضا</h2><div class="grid"><div id="likedBox"></div><div id="dislikedBox"></div></div></div>
+ <div class="card"><h2>توازن النشوة وتنويع المكان</h2><div id="balanceBox"></div></div>
+ <div class="card"><h2>لوحة رغبات في اللقاء المستقبلي</h2><div id="desiresBox"></div></div>
+ <div class="card"><h2>التحليل الشهري والتوقع</h2><div id="monthlyAnalysis"></div><div class="stat" style="margin-top:12px"><b id="forecast">—</b><small>توقع تقريبي للشهر القادم</small></div><p id="forecastNote" class="hint"></p></div>
+</section>
+
+<section id="privacy" class="panel">
+ <div class="card">
+  <h2>الخصوصية والنسخ الاحتياطي</h2>
+  <div class="notice">السجلات تُحفظ محلياً داخل المتصفح على هذا الجهاز فقط. في حال حظر التخزين المحلي في المعاينة يتم الاحتفاظ بالبيانات مؤقتاً في الذاكرة.</div>
+  <div class="actions">
+   <button class="secondary" type="button" id="demoBtn">إضافة بيانات تجريبية</button>
+   <button class="secondary" type="button" id="exportJsonBtn">تصدير JSON</button>
+   <button class="secondary" type="button" id="exportCsvBtn">تصدير CSV</button>
+   <label class="choice" style="margin:0"><input type="file" id="importJsonInput" accept=".json,application/json" style="display:none">استيراد JSON</label>
+   <button class="danger" type="button" id="deleteBtn">حذف كل السجلات</button>
+  </div>
+ </div>
+</section>
+<footer>مشاعر ناهد · نسخة محلية للرفع على GitHub</footer>
+</main>
+
+<div id="toast" class="toast"></div>
+<div id="modalBg" class="modal-bg"><div class="modal"><p id="modalText" style="margin:0 0 14px;font-weight:700"></p><div class="actions" style="justify-content:flex-end"><button class="secondary" type="button" id="modalCancel">إلغاء</button><button class="danger" type="button" id="modalOk">تأكيد</button></div></div></div>
+
+<script>
+const KEY='mashaer_nahed_records_v1';
+const LEGACY_KEYS=['mashaer_norhan_records_v3','mashaer_norhan_records_v2'];
+const POSES=[
+ {id:'missionary',name:'التقليدي',svg:'<circle cx="16" cy="14" r="3"/><path d="M12 24h24l6-6"/><path d="M18 24l-5 8"/>'},
+ {id:'cowgirl',name:'الفارسة',svg:'<circle cx="29" cy="10" r="3"/><path d="M29 13v11l-7 8"/><path d="M14 25h28"/>'},
+ {id:'doggy',name:'الدوجي',svg:'<circle cx="16" cy="14" r="3"/><path d="M16 17v15M36 16v16M16 20h20"/>'},
+ {id:'spoon',name:'الملعقة',svg:'<circle cx="16" cy="14" r="3"/><circle cx="28" cy="14" r="3"/><path d="M13 21h22M15 27h20"/>'},
+ {id:'sitting',name:'الجلوس',svg:'<circle cx="24" cy="9" r="3"/><path d="M24 12v12l-9 8M24 24l9 8"/>'},
+ {id:'standing',name:'الوقوف',svg:'<circle cx="24" cy="8" r="3"/><path d="M24 11v13M20 34l4-10 4 10"/>'},
+ {id:'side',name:'الجانبي',svg:'<circle cx="15" cy="15" r="3"/><path d="M18 18h20M14 26h24"/>'},
+ {id:'p69',name:'69',svg:'<circle cx="17" cy="12" r="2.6"/><circle cx="37" cy="24" r="2.6"/><path d="M15 16c8 0 12 8 22 8"/>'}
+];
+
+let memoryRecords=[];
+let storageOk=true;
+function loadRecords(){
+ try{
+  let raw=localStorage.getItem(KEY);
+  if(!raw){
+   for(const lk of LEGACY_KEYS){
+    const old=localStorage.getItem(lk);
+    if(old){raw=old;localStorage.setItem(KEY,old);break;}
+   }
+  }
+  const parsed=raw?JSON.parse(raw):[];
+  memoryRecords=Array.isArray(parsed)?parsed:[];
+ }catch(e){
+  storageOk=false;
+ }
+ memoryRecords=memoryRecords.map(normalizeRecord);
+}
+function saveRecords(){
+ if(storageOk){
+  try{localStorage.setItem(KEY,JSON.stringify(memoryRecords));}catch(e){storageOk=false;}
+ }
+ render();
+}
+function normalizeRecord(r){
+ const mapArea={الصدر:'بزاز',الأرداف:'الطيز',المؤخرة:'الطيز','الأعضاء التناسلية':'الكوس'};
+ const mapKiss={بقبلات:'اتباستي'};
+ const mapPartner={'العضو والخصيتان':'الزب والبيضتين','العضو فقط':'الزب فقط'};
+ const mapOrgasm={'وصلت العميلة أولاً':'جبتيهم الاول','وصل الشريك أولاً':'وهو جابهم الاول'};
+ return {
+  id:r.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+  date:r.date||localToday(),
+  count:Math.max(1,Number(r.count)||1),
+  areas:(r.areas||[]).map(x=>mapArea[x]||x),
+  methods:Array.isArray(r.methods)?r.methods:[],
+  tools:r.tools||'لا توجد',
+  style:r.style||'رومانسية هادئة',
+  kisses:mapKiss[r.kisses]||r.kisses||'اتباستي',
+  partner:mapPartner[r.partner]||r.partner||'الزب والبيضتين',
+  intercourse:r.intercourse||'اتناكتي ف كوسك',
+  poses:Array.isArray(r.poses)?r.poses:[],
+  orgasm:mapOrgasm[r.orgasm]||r.orgasm||'وصل الطرفان',
+  futureDesires:Array.isArray(r.futureDesires)?r.futureDesires:[],
+  futureNote:r.futureNote||'',
+  satisfaction:Math.min(5,Math.max(1,Number(r.satisfaction)||3))
+ };
+}
+
+const $=id=>document.getElementById(id);
+function localToday(){const t=new Date();return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300)}
+function askConfirm(msg){
+ return new Promise(resolve=>{
+  $('modalText').textContent=msg;
+  $('modalBg').classList.add('show');
+  const done=val=>{$('modalBg').classList.remove('show');$('modalOk').onclick=null;$('modalCancel').onclick=null;resolve(val)};
+  $('modalOk').onclick=()=>done(true);
+  $('modalCancel').onclick=()=>done(false);
+ });
+}
+
+function buildPoses(){
+ $('posesGrid').innerHTML=POSES.map(p=>`<button type="button" class="pose-card" data-pose="${p.name}"><svg viewBox="0 0 48 36">${p.svg}</svg><span>${p.name}</span></button>`).join('');
+ $('posesGrid').querySelectorAll('.pose-card').forEach(btn=>btn.addEventListener('click',()=>btn.classList.toggle('active')));
+}
+function selectedPoses(){return [...document.querySelectorAll('.pose-card.active')].map(b=>b.dataset.pose)}
+
+function monthKey(d){return String(d||'').slice(0,7)}
+function sumCount(arr){return arr.reduce((s,r)=>s+Number(r.count||0),0)}
+function avgSat(arr){return arr.length?arr.reduce((s,r)=>s+Number(r.satisfaction||0),0)/arr.length:0}
+function groupStats(arr,extractor){
+ const map={};
+ arr.forEach(r=>{
+  const vals=extractor(r);
+  vals.forEach(v=>{
+   if(!v)return;
+   if(!map[v])map[v]={n:0,sum:0};
+   map[v].n+=Number(r.count||1);
+   map[v].sum+=Number(r.satisfaction||3)*Number(r.count||1);
+  });
+ });
+ return Object.entries(map).map(([k,v])=>({key:k,n:v.n,avg:v.sum/v.n})).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+}
+
+function renderCard(r){
+ return `<article class="record">
+  <div class="record-top"><strong>${esc(r.date)}</strong><span class="pill">${r.count} لقاء · ${r.satisfaction}/5</span></div>
+  <div class="hint">${esc(r.intercourse)} · ${esc(r.kisses)} · ${esc(r.orgasm)}</div>
+  <div class="hint">المناطق: ${esc((r.areas||[]).join('، ')||'—')} · الأوضاع: ${esc((r.poses||[]).join('، ')||'—')}</div>
+  ${(r.futureDesires||[]).length||r.futureNote?`<div class="hint">للقاء الجاي: ${esc((r.futureDesires||[]).join('، '))}${r.futureNote?' — '+esc(r.futureNote):''}</div>`:''}
+  <div class="actions"><button class="danger" type="button" data-del="${esc(r.id)}">حذف</button></div>
+ </article>`;
+}
+
+function render(){
+ const recs=memoryRecords.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const now=new Date();
+ const curKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const prevDate=new Date(now.getFullYear(),now.getMonth()-1,1);
+ const prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0');
+
+ const cur=recs.filter(r=>monthKey(r.date)===curKey);
+ const prev=recs.filter(r=>monthKey(r.date)===prevKey);
+ const curCount=sumCount(cur), prevCount=sumCount(prev);
+ $('monthCount').textContent=curCount;
+ $('monthDelta').textContent=prevCount?`مقارنة بالشهر السابق: ${curCount>=prevCount?'+':''}${Math.round(((curCount-prevCount)/prevCount)*100)}%`:'لقاءات الشهر الحالي';
+ $('monthAvg').textContent=cur.length?avgSat(cur).toFixed(1)+'/5':'—';
+ $('avgDelta').textContent=prev.length?`السابق: ${avgSat(prev).toFixed(1)}/5`:'متوسط الرضا من 5';
+
+ const kissN=sumCount(cur.filter(r=>r.kisses==='اتباستي'));
+ $('kissPct').textContent=curCount?Math.round(kissN/curCount*100)+'%':'—';
+
+ const dates=[...new Set(cur.map(r=>r.date))].sort();
+ if(dates.length>=2){
+  let diffs=0;
+  for(let i=1;i<dates.length;i++)diffs+=(new Date(dates[i])-new Date(dates[i-1]))/86400000;
+  $('gapDays').textContent=(diffs/(dates.length-1)).toFixed(1);
+ }else $('gapDays').textContent='—';
+
+ $('recent').innerHTML=recs.length?recs.slice(0,4).map(renderCard).join(''):'<div class="empty">لا توجد تسجيلات بعد.</div>';
+
+ const kissStats=groupStats(recs,r=>[r.kisses]);
+ const bestKiss=kissStats[0]?.key||'اتباستي';
+ const areaMethodStats=groupStats(recs,r=>[...(r.areas||[]),...(r.methods||[])]);
+ const bestSpot=areaMethodStats[0]?.key||'بزاز';
+ const poseStats=groupStats(recs,r=>r.poses||[]);
+ const bestPose=poseStats[0]?.key||'التقليدي';
+ const lastNoteRec=recs.find(r=>(r.futureDesires&&r.futureDesires.length)||r.futureNote);
+ const goldenNote=lastNoteRec?[...(lastNoteRec.futureDesires||[]),lastNoteRec.futureNote].filter(Boolean).join(' · '):'لا توجد رغبة مسجلة بعد';
+
+ $('planSummary').innerHTML=`
+  <div class="plan-item"><b>البداية والتمهيد</b>${esc(bestKiss)}</div>
+  <div class="plan-item"><b>أعلى نقطة أمان</b>${esc(bestSpot)}</div>
+  <div class="plan-item"><b>الوضع المرشح</b>${esc(bestPose)}</div>
+  <div class="plan-item"><b>التنبيه الذهبي</b>${esc(goldenNote)}</div>
+ `;
+
+ const totalAll=sumCount(recs);
+ const selfFirst=sumCount(recs.filter(r=>r.orgasm==='وهو جابهم الاول'));
+ const noOrg=sumCount(recs.filter(r=>r.orgasm==='لم يصل أي منهما'));
+ let noteHtml='';
+ if(totalAll && selfFirst/totalAll>=0.45){
+  noteHtml=`<div class="alert-soft">زوّد وقت التمهيد قبل الإيلاج — نسبة «وهو جابهم الاول» مرتفعة نسبياً.</div>`;
+ }else if(totalAll && noOrg/totalAll>=0.3){
+  noteHtml=`<div class="alert-soft">ركّز على التواصل المباشر وتغيير الرتم بدل الاستعجال.</div>`;
+ }else if(totalAll){
+  noteHtml=`<div class="ok-soft">توازن النشوة جيد إجمالاً — حافظ على نفس الرتم والتواصل.</div>`;
+ }
+ $('balanceNote').innerHTML=noteHtml;
+
+ const fm=$('filterMonth').value, fi=$('filterIntercourse').value;
+ const filtered=recs.filter(r=>(!fm||monthKey(r.date)===fm)&&(!fi||r.intercourse===fi));
+ $('records').innerHTML=filtered.length?filtered.map(renderCard).join(''):'<div class="empty">لا توجد نتائج مطابقة.</div>';
+
+ const interStats=groupStats(recs,r=>[r.intercourse]);
+ $('correlationBox').innerHTML=(interStats.length?interStats:kissStats).map(x=>`<div class="kv"><span>${esc(x.key)} (${x.n})</span><b>${x.avg.toFixed(1)} / 5</b></div>`).join('')+
+  kissStats.map(x=>`<div class="kv"><span>${esc(x.key)} (${x.n})</span><b>${x.avg.toFixed(1)} / 5</b></div>`).join('');
+
+ const elemStats=[...poseStats.slice(0,3),...areaMethodStats.slice(0,3)];
+ $('elementsBox').innerHTML=elemStats.length?elemStats.map(x=>`<div style="margin:9px 0"><div class="record-top"><span>${esc(x.key)} (${x.n})</span><b>${x.avg.toFixed(1)}/5</b></div><div class="bar"><i style="width:${x.avg*20}%"></i></div></div>`).join(''):'<div class="empty">أضف سجلات لعرض التحليل.</div>';
+
+ const high=groupStats(recs.filter(r=>r.satisfaction>=4),r=>[...(r.areas||[]),...(r.methods||[]),...(r.poses||[])]).slice(0,3);
+ const low=groupStats(recs.filter(r=>r.satisfaction<=2),r=>[...(r.areas||[]),...(r.methods||[]),...(r.poses||[])]).slice(0,3);
+ $('likedBox').innerHTML='<h3>اللي عجبها (4–5)</h3>'+(high.length?high.map(x=>`<div class="kv"><span>${esc(x.key)}</span><b>${x.avg.toFixed(1)}</b></div>`).join(''):'<div class="hint">لا توجد بيانات كافية.</div>');
+ $('dislikedBox').innerHTML='<h3>اللي قلّل الرضا (1–2)</h3>'+(low.length?low.map(x=>`<div class="kv"><span>${esc(x.key)}</span><b>${x.avg.toFixed(1)}</b></div>`).join(''):'<div class="hint">لا توجد تقييمات منخفضة.</div>');
+
+ const orgTypes=['وصل الطرفان','جبتيهم الاول','وهو جابهم الاول','لم يصل أي منهما'];
+ $('balanceBox').innerHTML=totalAll?orgTypes.map(t=>{const n=sumCount(recs.filter(r=>r.orgasm===t));return `<div class="kv"><span>${esc(t)}</span><b>${n} (${Math.round(n/totalAll*100)}%)</b></div>`}).join(''):'<div class="empty">لا توجد بيانات بعد.</div>';
+
+ const desireStats=groupStats(recs,r=>r.futureDesires||[]).slice(0,4);
+ $('desiresBox').innerHTML=(desireStats.length?desireStats.map(x=>`<div class="kv"><span>${esc(x.key)}</span><b>${x.n} مرة</b></div>`).join(''):'<div class="hint">لم تُسجّل رغبات بعد.</div>')+`<p class="hint">آخر ملاحظة: ${esc(goldenNote)}</p>`;
+
+ const months=[...new Set(recs.map(r=>monthKey(r.date)))].sort().reverse();
+ $('monthlyAnalysis').innerHTML=months.length?months.slice(0,6).map(m=>{const a=recs.filter(r=>monthKey(r.date)===m);return `<div class="kv"><b>${m}</b><span>${sumCount(a)} لقاء · ${avgSat(a).toFixed(1)}/5</span></div>`}).join(''):'<div class="empty">لا توجد بيانات شهرية.</div>';
+
+ const complete=[];
+ for(let i=1;i<=3;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');if(recs.some(r=>monthKey(r.date)===k))complete.push(sumCount(recs.filter(r=>monthKey(r.date)===k)))}
+ if(complete.length>=2){const avgN=complete.reduce((a,b)=>a+b,0)/complete.length;$('forecast').textContent=(Math.round(avgN*10)/10)+' لقاء';$('forecastNote').textContent=`مبني على ${complete.length} أشهر مسجلة.`;}
+ else{$('forecast').textContent='غير متاح';$('forecastNote').textContent='يلزم وجود بيانات شهرين مكتملين على الأقل.'}
+}
+
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if($('consent').value!=='yes'){toast('يجب أن تكون الموافقة متبادلة للحفظ.');return}
+ const n=Number($('count').value);
+ const getRadio=name=>document.querySelector(`input[name="${name}"]:checked`)?.value||'';
+ const rec={
+  id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  date:$('date').value||localToday(),
+  count:Math.min(100,Math.max(1,n||1)),
+  areas:[...document.querySelectorAll('input[name="areas"]:checked')].map(x=>x.value),
+  methods:[...document.querySelectorAll('input[name="methods"]:checked')].map(x=>x.value),
+  tools:$('tools').value,
+  style:$('style').value,
+  kisses:getRadio('kisses'),
+  partner:getRadio('partner'),
+  intercourse:getRadio('intercourse'),
+  poses:selectedPoses(),
+  orgasm:$('orgasm').value,
+  futureDesires:[...document.querySelectorAll('input[name="futureDesires"]:checked')].map(x=>x.value),
+  futureNote:$('futureNote').value.trim(),
+  satisfaction:Number($('satisfaction').value)||3
+ };
+ memoryRecords.push(rec);
+ saveRecords();
+ e.target.reset();
+ $('date').value=localToday();
+ $('score').textContent='3 / 5';
+ document.querySelectorAll('.pose-card.active').forEach(b=>b.classList.remove('active'));
+ toast('تم حفظ اللقاء');
+});
+
+$('satisfaction').addEventListener('input',e=>$('score').textContent=e.target.value+' / 5');
+$('filterMonth').addEventListener('change',render);
+$('filterIntercourse').addEventListener('change',render);
+
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
+ render();
+}));
+
+document.addEventListener('click',async e=>{
+ const id=e.target?.dataset?.del;
+ if(!id)return;
+ if(await askConfirm('حذف هذا التسجيل؟')){
+  memoryRecords=memoryRecords.filter(r=>r.id!==id);
+  saveRecords();
+  toast('تم الحذف');
+ }
+});
+
+$('copyPlanBtn').addEventListener('click',async()=>{
+ const items=[...$('planSummary').querySelectorAll('.plan-item')].map(el=>el.innerText.replace(/\n+/g,': '));
+ const text='خطة اللقاء الجاي:\n- '+items.join('\n- ');
+ try{await navigator.clipboard.writeText(text);toast('تم نسخ الملخص')}catch(e){toast('تعذر النسخ التلقائي')}
+});
+
+function downloadFile(name,content,type){
+ const blob=new Blob([content],{type});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+$('exportJsonBtn').addEventListener('click',()=>{
+ if(!memoryRecords.length)return toast('لا توجد سجلات');
+ downloadFile('mashaer-nahed-backup.json',JSON.stringify(memoryRecords,null,2),'application/json');
+});
+$('exportCsvBtn').addEventListener('click',()=>{
+ if(!memoryRecords.length)return toast('لا توجد سجلات');
+ const cols=['date','count','satisfaction','kisses','intercourse','partner','orgasm','areas','methods','poses','futureDesires','futureNote'];
+ const rows=[cols.join(','),...memoryRecords.map(r=>cols.map(k=>'"'+String(Array.isArray(r[k])?r[k].join('؛ '):r[k]??'').replace(/"/g,'""')+'"').join(','))];
+ downloadFile('mashaer-nahed-records.csv','\ufeff'+rows.join('\r\n'),'text/csv;charset=utf-8');
+});
+$('importJsonInput').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  if(!Array.isArray(data))return toast('ملف غير صالح');
+  memoryRecords=[...memoryRecords,...data.map(normalizeRecord)];
+  saveRecords();toast('تم استيراد النسخة');
+ }catch(err){toast('فشل قراءة الملف')}
+ e.target.value='';
+});
+
+$('demoBtn').addEventListener('click',async()=>{
+ if(memoryRecords.length && !(await askConfirm('إضافة بيانات تجريبية للسجلات الحالية؟')))return;
+ const t=localToday(), m=t.slice(0,7);
+ const samples=[
+  {date:m+'-03',count:2,satisfaction:5,kisses:'اتباستي',intercourse:'اتناكتي ف كوسك',partner:'الزب والبيضتين',poses:['التقليدي','الفارسة'],areas:['بزاز','الكوس'],methods:['باليد','بالفم'],orgasm:'وصل الطرفان',futureDesires:['تمهيد أطول وقبلات'],futureNote:'نفس الرتم الهادئ'},
+  {date:m+'-12',count:1,satisfaction:3,kisses:'بدون قبلات',intercourse:'اتناكتي ف طيزك',partner:'الزب فقط',poses:['الدوجي'],areas:['الطيز'],methods:['باليد'],orgasm:'وهو جابهم الاول',futureDesires:['تغيير الرتم'],futureNote:''},
+  {date:m+'-21',count:2,satisfaction:4,kisses:'اتباستي',intercourse:'الاتنين مع بعض',partner:'الزب والبيضتين',poses:['الملعقة'],areas:['بزاز'],methods:['باليد'],orgasm:'جبتيهم الاول',futureDesires:['تجربة وضع جديد'],futureNote:''}
+ ].map((r,i)=>normalizeRecord({...r,id:'demo'+Date.now()+i}));
+ memoryRecords=[...memoryRecords,...samples];
+ saveRecords();toast('تمت إضافة بيانات تجريبية');
+});
+
+$('deleteBtn').addEventListener('click',async()=>{
+ if(await askConfirm('حذف كل السجلات نهائياً؟')){memoryRecords=[];saveRecords();toast('تم حذف الكل')}
+});
+
+buildPoses();
+$('date').value=localToday();
+loadRecords();
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
